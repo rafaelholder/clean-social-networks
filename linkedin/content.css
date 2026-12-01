@@ -1,0 +1,29 @@
+/*
+ * Clean Social Networks: LinkedIn hiding rules.
+ *
+ * linkedin/content.js marks each block it finds with
+ * data-csn-li="news|games|premium|ads|navpremium|business" and switches each
+ * block on or off with
+ * the data-csn-li-<block> attribute on <html>.
+ * Nothing is removed from the DOM: LinkedIn's React keeps owning the nodes.
+ */
+html[data-csn-li-news] [data-csn-li="news"],
+html[data-csn-li-games] [data-csn-li="games"],
+html[data-csn-li-premium] [data-csn-li="premium"],
+html[data-csn-li-premium] [data-csn-li="mnpremium"],
+html[data-csn-li-ads] [data-csn-li="ads"],
+html[data-csn-li-navpremium] [data-csn-li="navpremium"],
+html[data-csn-li-business] [data-csn-li="business"] {
+  display: none !important;
+}
+
+/*
+ * Shortcut for known selectors from earlier LinkedIn layouts. They only keep
+ * the module from flashing before the script runs; the text search in
+ * content.js is what actually hides it.
+ */
+html[data-csn-li-news] #feed-news-module,
+html[data-csn-li-news] .news-module,
+html[data-csn-li-ads] aside .ad-banner-container {
+  display: none !important;
+}

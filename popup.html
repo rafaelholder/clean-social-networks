@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clean Social Networks</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Clean Social Networks</h1>
+    <p class="sub">Not affiliated with YouTube or LinkedIn.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Site">
+    <button type="button" role="tab" id="tab-youtube" aria-controls="panel-youtube" data-tab="youtube">YouTube</button>
+    <button type="button" role="tab" id="tab-linkedin" aria-controls="panel-linkedin" data-tab="linkedin">LinkedIn</button>
+  </div>
+
+  <section id="panel-youtube" role="tabpanel" aria-labelledby="tab-youtube" data-panel="youtube">
+    <ul class="toggles">
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Shorts as regular videos</span>
+            <span class="hint">Opens them in the regular player and hides Shorts shelves and tabs</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="yt_shorts">
+        </label>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Search-only Home</span>
+            <span class="hint">Home shows just the search bar, centered</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="yt_searchhome">
+        </label>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Dislike count</span>
+            <span class="hint">Number next to the dislike button</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="yt_dislikes">
+        </label>
+      </li>
+    </ul>
+  </section>
+
+  <section id="panel-linkedin" role="tabpanel" aria-labelledby="tab-linkedin" data-panel="linkedin">
+    <ul class="toggles">
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">LinkedIn News</span>
+            <span class="hint">Trending topics in the right column</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="li_news">
+        </label>
+        <span class="status" data-status="news"></span>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Today's games</span>
+            <span class="hint">Zip, Patches, Mini Sudoku, Tango and more</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="li_games">
+        </label>
+        <span class="status" data-status="games"></span>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Premium upsell</span>
+            <span class="hint">Premium trial card and its headline in the side columns</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="li_premium">
+        </label>
+        <span class="status" data-status="premium"></span>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Ads in the side columns</span>
+            <span class="hint">"Promoted" and "Ad" cards, including image ads</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="li_ads">
+        </label>
+        <span class="status" data-status="ads"></span>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">Premium link in the top bar</span>
+            <span class="hint">"Try Premium" link next to For Business</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="li_navpremium">
+        </label>
+        <span class="status" data-status="navpremium"></span>
+      </li>
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name">For Business menu</span>
+            <span class="hint">The For Business menu in the top bar</span>
+          </span>
+          <input type="checkbox" class="switch" data-key="li_business">
+        </label>
+        <span class="status" data-status="business"></span>
+      </li>
+    </ul>
+    <p class="note" id="li-note" hidden>Open a LinkedIn page (or reload the tab) to see what was found.</p>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

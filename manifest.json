@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Clean Social Networks",
+  "version": "1.0.0",
+  "description": "Declutters YouTube and LinkedIn: search-only YouTube Home, Shorts as regular videos, dislike counts, no LinkedIn news or upsells.",
+  "permissions": ["storage", "declarativeNetRequest"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://returnyoutubedislikeapi.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "yt_shorts", "enabled": true, "path": "rules/youtube-shorts.json" }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["youtube/content.js"],
+      "css": ["youtube/content.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["linkedin/content.js"],
+      "css": ["linkedin/content.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "Clean Social Networks",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": false
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

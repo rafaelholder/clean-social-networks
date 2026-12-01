@@ -1,0 +1,113 @@
+/*
+ * Clean Social Networks: YouTube hiding rules for Shorts.
+ *
+ * Active only while <html> has data-csn-yt-shorts (switch on).
+ * Selectors use YouTube's component names (ytd-*, yt-*, ytm-*), which change
+ * far less often than class names. youtube/content.js marks with
+ * data-csn-yt="shorts" what can only be recognized by text (filter chips,
+ * tabs and shortcuts named "Shorts").
+ */
+
+/* Shorts shelves: Home, Subscriptions, search, channel and related videos */
+html[data-csn-yt-shorts] ytd-reel-shelf-renderer,
+html[data-csn-yt-shorts] ytd-rich-shelf-renderer[is-shorts],
+html[data-csn-yt-shorts] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-csn-yt-shorts] ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+html[data-csn-yt-shorts] grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+html[data-csn-yt-shorts] ytd-item-section-renderer:has(> #contents > ytd-reel-shelf-renderer:only-child),
+
+/* Single Shorts in the middle of a grid or list */
+html[data-csn-yt-shorts] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-csn-yt-shorts] ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+html[data-csn-yt-shorts] ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+html[data-csn-yt-shorts] ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+html[data-csn-yt-shorts] ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+
+/* Shortcuts and tabs */
+html[data-csn-yt-shorts] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-csn-yt-shorts] ytd-guide-entry-renderer:has(a[href="/shorts/"]),
+html[data-csn-yt-shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[data-csn-yt-shorts] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-csn-yt-shorts] ytd-mini-guide-entry-renderer:has(a[href="/shorts/"]),
+html[data-csn-yt-shorts] yt-tab-shape[tab-title="Shorts"],
+html[data-csn-yt-shorts] [data-csn-yt="shorts"] {
+  display: none !important;
+}
+
+/*
+ * Search-only Home: on youtube.com/ (data-csn-yt-page-home, set by
+ * content.js) with the switch on, everything but the search box is hidden
+ * and the top bar is stretched over the whole page with the search box in
+ * the middle. Leaving Home removes the attribute and the page is back to
+ * normal. Suggestions still open under the box.
+ */
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-page-manager,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] tp-yt-app-drawer#guide,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-mini-guide-renderer,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #start,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #end,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #center > :not(yt-searchbox):not(ytd-searchbox) {
+  display: none !important;
+}
+
+html[data-csn-yt-searchhome][data-csn-yt-page-home] #masthead-container {
+  height: 100vh !important;
+}
+
+/* Nothing to scroll on an empty page: no scrollbar. */
+html[data-csn-yt-searchhome][data-csn-yt-page-home],
+html[data-csn-yt-searchhome][data-csn-yt-page-home] body {
+  overflow: hidden !important;
+}
+
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #container {
+  height: 100% !important;
+}
+
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead {
+  background: var(--yt-spec-base-background) !important;
+}
+
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #container {
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 0 24px 18vh !important;
+  box-sizing: border-box !important;
+}
+
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #center {
+  flex: 0 1 720px !important;
+  width: 100% !important;
+  max-width: 720px !important;
+  margin: 0 !important;
+}
+
+/* Always the full box, even in narrow windows (YouTube shows an icon there). */
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #center > yt-searchbox,
+html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #center > ytd-searchbox {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Dislike count next to the icon */
+.csn-yt-dislikes {
+  margin-left: 6px;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The dislike button is icon-only; make room for the number. */
+button:has(> .csn-yt-dislikes) {
+  width: auto !important;
+  padding-left: 12px !important;
+  padding-right: 14px !important;
+}
+
+html:not([data-csn-yt-dislikes]) .csn-yt-dislikes {
+  display: none !important;
+}
