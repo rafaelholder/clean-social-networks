@@ -5,7 +5,7 @@
   "description": "Tests for the Clean Social Networks browser extension. Not part of the extension package.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test \"tests/*.test.js\""
   },
   "engines": {
     "node": ">=20"
