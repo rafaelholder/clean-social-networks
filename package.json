@@ -1,0 +1,16 @@
+{
+  "name": "clean-social-networks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tests for the Clean Social Networks browser extension. Not part of the extension package.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}

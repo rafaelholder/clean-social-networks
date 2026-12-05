@@ -66,6 +66,26 @@ Both sites are single-page apps: they change content without reloading, and Link
 | `linkedin/` | LinkedIn content script and stylesheet |
 | `rules/` | Shorts redirect rule |
 | `popup.*` | Popup with the YouTube and LinkedIn tabs |
+| `tests/` | Automated tests (not part of the extension package) |
+
+## Tests
+
+The automated suite runs with Node's built-in test runner and [jsdom](https://github.com/jsdom/jsdom), on every push through GitHub Actions. To run it locally (Node 20 or later):
+
+```sh
+npm ci
+npm test
+```
+
+| File | What it covers |
+|---|---|
+| `tests/background.test.js` | Shorts redirect rule; dislike lookups: right URL, no cookies or referrer, cache, invalid IDs and foreign senders refused, switch off sends nothing, malformed answers rejected |
+| `tests/youtube.test.js` | Shorts clicks and redirects, search-only Home, chip bar and Shorts on Home, dislike count on the visible button and as plain text |
+| `tests/linkedin.test.js` | Feed and My Network blocks hidden, feed posts and top bar items that should stay untouched, switches, popup counts, content loaded later |
+| `tests/popup.test.js` | Tabs, switches and LinkedIn status lines |
+| `tests/security.test.js` | Exact permissions, no remote code or `eval`, no HTML injection sinks, no inline script, the only network request, no secrets or emoji in the repo, switch keys in sync |
+
+The fake pages in the tests mirror YouTube's and LinkedIn's real markup, with synthetic names and texts.
 
 ## Privacy
 

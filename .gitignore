@@ -3,3 +3,5 @@ _metadata/
 # Store packages (built locally)
 dist/
 *.zip
+# Test dependencies
+node_modules/

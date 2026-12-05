@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Test dependency (jsdom). The extension itself has no dependencies.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+  # Versions of the GitHub Actions used by the test workflow.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
