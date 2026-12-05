@@ -9,7 +9,10 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 // "Not implemented: navigation". That is expected, so it is not printed.
 function quietConsole() {
   const vc = new VirtualConsole();
-  vc.sendTo(console, { omitJSDOMErrors: true });
+  // jsdom 27+ renamed sendTo(console, { omitJSDOMErrors }) to
+  // forwardTo(console, { jsdomErrors: 'none' }); support both.
+  if (typeof vc.forwardTo === 'function') vc.forwardTo(console, { jsdomErrors: 'none' });
+  else vc.sendTo(console, { omitJSDOMErrors: true });
   vc.on('jsdomError', (e) => {
     if (!/Not implemented: navigation/.test(e.message)) console.error(e);
   });

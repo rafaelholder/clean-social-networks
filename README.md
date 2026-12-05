@@ -70,7 +70,7 @@ Both sites are single-page apps: they change content without reloading, and Link
 
 ## Tests
 
-The automated suite runs with Node's built-in test runner and [jsdom](https://github.com/jsdom/jsdom), on every push through GitHub Actions. To run it locally (Node 20 or later):
+The automated suite runs with Node's built-in test runner and [jsdom](https://github.com/jsdom/jsdom), on every push through GitHub Actions. To run it locally (Node 22 or later):
 
 ```sh
 npm ci
