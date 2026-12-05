@@ -1,12 +1,15 @@
 /*
  * Clean Social Networks: YouTube content script.
  *
- * Three features, each with a switch in the popup (storage keys yt_<feature>):
+ * Features, each with a switch in the popup (storage keys yt_<feature>):
  *  shorts   - Shorts open as regular videos (/watch?v=<id>) and Shorts
  *             shelves, tabs and shortcuts disappear.
- *  searchhome - Home (youtube.com/) shows only the search bar, centered on an
- *             empty page. Everything else on Home (feed, side menu, logo,
- *             top bar buttons) is hidden; other pages are untouched.
+ *  searchhome - On Home (youtube.com/) the feed is replaced by the search bar,
+ *             centered in the content area. The top bar and the side menu
+ *             (Subscriptions and the rest) stay; other pages are untouched.
+ *  homechips - Hides the topic chip bar ("All, Gaming, Music...") on Home.
+ *  homeshorts - Hides Shorts shelves and cards on Home, on its own, so it
+ *             works even with the shorts switch off.
  *  dislikes - Shows the dislike count next to the button, with data from
  *             Return YouTube Dislike (requests are made by background.js).
  *
@@ -18,7 +21,7 @@
 (() => {
   'use strict';
 
-  const FEATURES = ['shorts', 'searchhome', 'dislikes'];
+  const FEATURES = ['shorts', 'searchhome', 'homechips', 'homeshorts', 'dislikes'];
   const storageKey = (feature) => `yt_${feature}`;
   const STORAGE_DEFAULTS = Object.fromEntries(FEATURES.map((f) => [storageKey(f), true]));
   const ATTR = 'data-csn-yt';
@@ -123,6 +126,31 @@
 
   // Puts the cursor in the search bar once per arrival on Home, like a search
   // engine start page.
+  // Width taken by the side menu on the left, so the CSS can center the
+  // search box in the space to its right. The full menu counts only when it
+  // is docked (guide-persistent-and-visible); opened as an overlay it floats
+  // over the page and the box should not jump.
+  let lastContentLeft = -1;
+  function updateContentLeft() {
+    const app = document.querySelector('ytd-app');
+    const parts = [];
+    if (app && app.hasAttribute('guide-persistent-and-visible')) {
+      parts.push(document.querySelector('tp-yt-app-drawer#guide #contentContainer'));
+    }
+    parts.push(document.querySelector('ytd-mini-guide-renderer'));
+    let left = 0;
+    for (const el of parts) {
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > 0 && r.left >= -1) left = Math.max(left, r.right);
+    }
+    left = Math.round(left);
+    if (left !== lastContentLeft) {
+      lastContentLeft = left;
+      root.style.setProperty('--csn-yt-content-left', `${left}px`);
+    }
+  }
+
   let focusedThisVisit = false;
   function focusSearchOnHome() {
     if (!settings.searchhome || !isHomePath(location.pathname)) {
@@ -188,6 +216,49 @@
     );
   }
 
+  // Shelves titled "Shorts" (Home, Subscriptions, search). The CSS also
+  // matches YouTube's Shorts components by name; the title is the fallback
+  // for markup changes. Marked always: the CSS decides by switch and page.
+  const SHELF_ATTR = `${ATTR}-shelf`;
+  const SHELF_SEL =
+    'ytd-rich-section-renderer, ytd-reel-shelf-renderer, ytd-rich-shelf-renderer, ' +
+    'grid-shelf-view-model, ytd-shelf-renderer';
+  const SHELF_TITLE_SEL = 'h2, #title, #title-text, [role="heading"]';
+
+  function isShortsShelf(el) {
+    for (const h of el.querySelectorAll(SHELF_TITLE_SEL)) {
+      if (norm(h.textContent) === 'shorts') return true;
+    }
+    return false;
+  }
+
+  function markShortsShelves() {
+    for (const el of document.querySelectorAll(`[${SHELF_ATTR}]`)) {
+      if (!isShortsShelf(el)) el.removeAttribute(SHELF_ATTR); // reused node
+    }
+    for (const el of document.querySelectorAll(SHELF_SEL)) {
+      if (el.hasAttribute(SHELF_ATTR) || el.parentElement.closest(`[${SHELF_ATTR}]`)) continue;
+      if (isShortsShelf(el)) el.setAttribute(SHELF_ATTR, 'shorts');
+    }
+  }
+
+  // Topic chip bar on Home, found by role whatever component YouTube uses:
+  // a tab list (or chip selector) outside the top bar and the side menu.
+  // The CSS hides it only on Home with the homechips switch on.
+  const CHIPBAR_ATTR = `${ATTR}-chipbar`;
+  const CHIPBAR_CONTAINER_SEL =
+    'ytd-feed-filter-chip-bar-renderer, chip-bar-view-model, yt-chip-cloud-renderer';
+
+  function markHomeChips() {
+    for (const list of document.querySelectorAll('[role="tablist"], iron-selector#chips')) {
+      if (list.closest(`[${CHIPBAR_ATTR}]`)) continue;
+      if (list.closest('ytd-masthead, tp-yt-app-drawer, ytd-mini-guide-renderer, ytd-popup-container')) continue;
+      if (list.children.length < 2) continue;
+      const bar = list.closest(CHIPBAR_CONTAINER_SEL) || list;
+      bar.setAttribute(CHIPBAR_ATTR, '');
+    }
+  }
+
   function markShortsEntries() {
     for (const el of document.querySelectorAll(`[${ATTR}="shorts"]`)) {
       if (!isShortsEntry(el)) el.removeAttribute(ATTR); // reused node
@@ -222,18 +293,41 @@
     }
   }
 
+  // The watch page has more than one dislike button: one in the player's
+  // quick actions (hidden most of the time), the one under the video, and
+  // hidden copies of it for other layouts. The count goes on the visible one
+  // under the video.
+  const DISLIKE_BTN_SEL =
+    'dislike-button-view-model button, #segmented-dislike-button button, ' +
+    'ytd-toggle-button-renderer#dislike-button button';
+  const PLAYER_SEL = '#movie_player, yt-player-quick-action-buttons, .html5-video-player';
+
+  const isVisible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+
   function findDislikeButton() {
-    const scope = document.querySelector('ytd-watch-metadata, ytd-watch-flexy') || document;
-    const direct = scope.querySelector(
-      'dislike-button-view-model button, #segmented-dislike-button button, ' +
-        'ytd-toggle-button-renderer#dislike-button button'
-    );
-    if (direct) return direct;
-    // Fallback by accessible name (Portuguese and English UI).
-    for (const b of scope.querySelectorAll('button[aria-label]')) {
-      if (/\b(nao gostei|dislike)\b/.test(norm(b.getAttribute('aria-label')))) return b;
+    let candidates = [...document.querySelectorAll(DISLIKE_BTN_SEL)];
+    if (!candidates.length) {
+      // Fallback by accessible name (Portuguese and English UI).
+      candidates = [...document.querySelectorAll('button[aria-label]')].filter((b) =>
+        /\b(nao gostei|dislike)\b/.test(norm(b.getAttribute('aria-label')))
+      );
     }
-    return null;
+    candidates = candidates.filter((b) => !b.closest(PLAYER_SEL));
+    return candidates.find(isVisible) || null;
+  }
+
+  // The button under the video may still be laid out when the count arrives;
+  // retry a few times instead of waiting for the next page change.
+  let renderRetries = 0;
+  function retryRender() {
+    if (renderRetries >= 10) return;
+    renderRetries++;
+    setTimeout(() => {
+      if (currentText !== null) renderDislikes();
+    }, 500);
   }
 
   function removeDislikes() {
@@ -241,8 +335,10 @@
   }
 
   function renderDislikes() {
+    if (currentText === null) return;
     const btn = findDislikeButton();
-    if (!btn || currentText === null) return;
+    if (!btn) return retryRender();
+    renderRetries = 0;
     // Remove a count left behind on another button (page re-render).
     for (const s of document.querySelectorAll(`.${DISLIKE_CLASS}`)) {
       if (s.parentElement !== btn) s.remove();
@@ -286,6 +382,7 @@
     if (id !== currentVideo) {
       currentVideo = id;
       currentText = null;
+      renderRetries = 0;
       removeDislikes();
       requestVotes(id);
       return;
@@ -307,6 +404,12 @@
     }
     applyAttrs();
     if (settings.shorts) markShortsEntries();
+    if (settings.shorts || settings.homeshorts) markShortsShelves();
+    if (settings.homechips && isHomePath(location.pathname)) markHomeChips();
+    if (settings.searchhome && isHomePath(location.pathname)) {
+      observeGuide();
+      updateContentLeft();
+    }
     focusSearchOnHome();
     updateDislikes();
   }
@@ -342,6 +445,21 @@
     tick();
   });
   window.addEventListener('popstate', () => schedule());
+  window.addEventListener('resize', () => schedule());
+
+  // Opening or closing the side menu changes attributes on <ytd-app>, not
+  // the node tree, so the main observer would not see it.
+  const guideObserver = new MutationObserver(() => schedule());
+  let guideObserved = false;
+  function observeGuide() {
+    const app = document.querySelector('ytd-app');
+    if (guideObserved || !app) return;
+    guideObserver.observe(app, {
+      attributes: true,
+      attributeFilter: ['guide-persistent-and-visible', 'mini-guide-visible'],
+    });
+    guideObserved = true;
+  }
 
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {

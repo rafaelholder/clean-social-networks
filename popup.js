@@ -6,6 +6,8 @@
 const DEFAULTS = {
   yt_shorts: true,
   yt_searchhome: true,
+  yt_homechips: true,
+  yt_homeshorts: true,
   yt_dislikes: true,
   li_news: true,
   li_games: true,

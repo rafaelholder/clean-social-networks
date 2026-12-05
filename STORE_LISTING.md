@@ -14,7 +14,8 @@ Declutters YouTube and LinkedIn: search-only YouTube Home, Shorts as regular vid
 Clean Social Networks removes distractions from YouTube and LinkedIn. Every feature has its own switch in the popup, and changes apply instantly.
 
 YouTube
-- Search-only Home: YouTube opens on a calm page with just the search bar.
+- Search-only Home: the recommendations on Home are replaced by a search bar, while the side menu with your subscriptions stays.
+- No topic chips and no Shorts on Home: hides the "All, Gaming, Music..." bar and the Shorts shelves on Home, each with its own switch.
 - Shorts as regular videos: Shorts open in the normal player, and Shorts shelves, tabs and shortcuts are hidden.
 - Dislike count: shows the estimated number of dislikes next to the dislike button, using data from the Return YouTube Dislike project.
 

@@ -30,57 +30,79 @@ html[data-csn-yt-shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
 html[data-csn-yt-shorts] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
 html[data-csn-yt-shorts] ytd-mini-guide-entry-renderer:has(a[href="/shorts/"]),
 html[data-csn-yt-shorts] yt-tab-shape[tab-title="Shorts"],
-html[data-csn-yt-shorts] [data-csn-yt="shorts"] {
+html[data-csn-yt-shorts] [data-csn-yt="shorts"],
+html[data-csn-yt-shorts] [data-csn-yt-shelf="shorts"] {
   display: none !important;
 }
 
 /*
+ * No Shorts on Home: the same shelf and card rules, limited to Home
+ * (data-csn-yt-page-home) and driven by their own switch, so they work even
+ * with the "Shorts as regular videos" switch off. data-csn-yt-shelf marks
+ * shelves titled "Shorts" (set by content.js) as a fallback.
+ */
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] ytd-reel-shelf-renderer,
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] ytd-rich-shelf-renderer[is-shorts],
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
+html[data-csn-yt-homeshorts][data-csn-yt-page-home] [data-csn-yt-shelf="shorts"] {
+  display: none !important;
+}
+
+/*
+ * No topic chips on Home: the "All, Gaming, Music..." bar above the Home
+ * feed, with the header row that holds it. YouTube builds chip bars from
+ * several components depending on the layout, so every known one is listed,
+ * plus data-csn-yt-chipbar, which content.js puts on any tab list it finds
+ * on Home outside the top bar and the side menu. The frosted band behind the
+ * top bar is sized for the chips; it shrinks back to the top bar's height.
+ */
+html[data-csn-yt-homechips][data-csn-yt-page-home] ytd-feed-filter-chip-bar-renderer,
+html[data-csn-yt-homechips][data-csn-yt-page-home] ytd-rich-grid-renderer > #header:has(ytd-feed-filter-chip-bar-renderer, chip-bar-view-model, yt-chip-cloud-renderer),
+html[data-csn-yt-homechips][data-csn-yt-page-home] ytd-browse yt-chip-cloud-renderer,
+html[data-csn-yt-homechips][data-csn-yt-page-home] ytd-browse chip-bar-view-model,
+html[data-csn-yt-homechips][data-csn-yt-page-home] ytd-browse #chips-wrapper,
+html[data-csn-yt-homechips][data-csn-yt-page-home] [data-csn-yt-chipbar] {
+  display: none !important;
+}
+
+html[data-csn-yt-homechips][data-csn-yt-page-home] #frosted-glass.with-chipbar {
+  height: var(--ytd-masthead-height, 56px) !important;
+}
+
+/*
  * Search-only Home: on youtube.com/ (data-csn-yt-page-home, set by
- * content.js) with the switch on, everything but the search box is hidden
- * and the top bar is stretched over the whole page with the search box in
- * the middle. Leaving Home removes the attribute and the page is back to
- * normal. Suggestions still open under the box.
+ * content.js) with the switch on, the feed is replaced by the search box,
+ * centered in the content area. The top bar and the side menu (Home,
+ * Subscriptions, You and the rest) stay as they are, so navigation works as
+ * usual. content.js keeps --csn-yt-content-left equal to the width taken by
+ * the side menu, so the box is centered in the space to its right.
+ * Leaving Home removes the attribute and the page is back to normal.
+ * Suggestions still open under the box.
  */
 html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-page-manager,
-html[data-csn-yt-searchhome][data-csn-yt-page-home] tp-yt-app-drawer#guide,
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-mini-guide-renderer,
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #start,
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #end,
 html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #center > :not(yt-searchbox):not(ytd-searchbox) {
   display: none !important;
 }
 
-html[data-csn-yt-searchhome][data-csn-yt-page-home] #masthead-container {
-  height: 100vh !important;
-}
-
-/* Nothing to scroll on an empty page: no scrollbar. */
+/* Nothing to scroll on the empty content area: no scrollbar. */
 html[data-csn-yt-searchhome][data-csn-yt-page-home],
 html[data-csn-yt-searchhome][data-csn-yt-page-home] body {
   overflow: hidden !important;
 }
 
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead,
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #container {
-  height: 100% !important;
-}
-
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead {
-  background: var(--yt-spec-base-background) !important;
-}
-
-html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #container {
-  justify-content: center !important;
-  align-items: center !important;
-  padding: 0 24px 18vh !important;
-  box-sizing: border-box !important;
-}
-
 html[data-csn-yt-searchhome][data-csn-yt-page-home] ytd-masthead #center {
-  flex: 0 1 720px !important;
-  width: 100% !important;
-  max-width: 720px !important;
+  position: fixed !important;
+  top: 38vh !important;
+  left: calc(var(--csn-yt-content-left, 0px) + (100vw - var(--csn-yt-content-left, 0px)) / 2) !important;
+  transform: translateX(-50%) !important;
+  width: min(720px, calc(100vw - var(--csn-yt-content-left, 0px) - 48px)) !important;
+  max-width: none !important;
   margin: 0 !important;
+  flex: none !important;
 }
 
 /* Always the full box, even in narrow windows (YouTube shows an icon there). */

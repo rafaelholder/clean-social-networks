@@ -2,7 +2,7 @@
 
 A browser extension that takes the noise out of YouTube and LinkedIn.
 
-YouTube opens on a page with nothing but a search bar. Shorts play in the regular player. Dislike counts are back. On LinkedIn, the news module, the games, the Premium upsells and the side ads are gone, and the feed is what is left.
+On YouTube, the recommendations on Home are replaced by a search bar, and the side menu with your subscriptions stays. Shorts play in the regular player. Dislike counts are back. On LinkedIn, the news module, the games, the Premium upsells and the side ads are gone, and the feed is what is left.
 
 Every change has its own switch, so you keep only what you want.
 
@@ -18,8 +18,10 @@ Every change has its own switch, so you keep only what you want.
 
 | Switch | What it does |
 |---|---|
-| Search-only Home | Home shows only the search bar, centered on an empty page, with the cursor already in it. No recommendations, side menu or top bar buttons. Search results and every other page look normal, and the logo brings you back to the search bar. |
-| Shorts as regular videos | Any `youtube.com/shorts/<id>` opens as `youtube.com/watch?v=<id>`, with seek bar, speed and full screen. Shorts shelves, tabs, filter chips and side menu shortcuts are hidden. |
+| Search-only Home | On Home, the recommendations feed is replaced by the search bar, centered in the content area, with the cursor already in it. The top bar and the side menu (Home, Subscriptions, You, History and the rest) stay, so navigation works as usual. Search results and every other page look normal. |
+| No topic chips on Home | Hides the "All, Gaming, Music..." bar above the Home feed. Useful with "Search-only Home" off. |
+| No Shorts on Home | Hides Shorts shelves and Shorts cards on Home. Works on its own, even with "Shorts as regular videos" off. |
+| Shorts as regular videos | Any `youtube.com/shorts/<id>` opens as `youtube.com/watch?v=<id>`, with seek bar, speed and full screen. Shorts shelves, tabs, filter chips and side menu shortcuts are hidden everywhere. |
 | Dislike count | Shows the number of dislikes next to the dislike button, with data from [Return YouTube Dislike](https://returnyoutubedislike.com). Hover it for the exact number. |
 
 ### LinkedIn
@@ -53,7 +55,7 @@ Both sites are single-page apps: they change content without reloading, and Link
 - **Hide, never remove.** Marked elements get `display: none` from the extension's stylesheet. Nothing is removed from the DOM, so the sites' own React code keeps working, and turning a switch off brings everything back instantly.
 - **Watching the SPA.** A `MutationObserver` (batched, so scrolling stays smooth) and YouTube's `yt-navigate-*` events repeat the checks whenever the page changes.
 - **Shorts redirect before load.** A `declarativeNetRequest` rule rewrites `/shorts/<id>` to `/watch?v=<id>` for direct visits; inside the site, clicks on Shorts links are intercepted before YouTube handles them.
-- **Search-only Home in CSS.** On Home, the script sets one attribute on `<html>`; the stylesheet hides the feed and the side menus and stretches the top bar over the page with the search box in the middle.
+- **Search-only Home in CSS.** On Home, the script sets one attribute on `<html>`; the stylesheet hides the feed and moves the top bar's search box to the middle of the content area. The script measures the side menu (narrow or docked) so the box stays centered in the space to its right.
 - **One network request, kept small.** The dislike count is fetched by the service worker, not the page: it validates the video ID, calls the API without cookies or referrer, keeps only the numbers, caches them for 5 minutes and hands them back as plain text.
 
 | Path | Role |
